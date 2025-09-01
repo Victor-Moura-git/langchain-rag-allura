@@ -8,11 +8,13 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
+base_url = os.getenv("OPENAI_BASE_URL")
 
 modelo = ChatOpenAI(
-    model="gpt-3.5-turbo",
+    model="llama3.2",
     temperature=0.5,
-    api_key=api_key
+    api_key=api_key,
+    base_url=base_url
 )
 
 prompt_sugestao = ChatPromptTemplate.from_messages(

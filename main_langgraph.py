@@ -10,11 +10,13 @@ import os
 
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
+base_url = os.getenv("OPENAI_BASE_URL")
 
 modelo = ChatOpenAI(
-    model="gpt-4o-mini",
+    model="llama3.2",
     temperature=0.5,
-    api_key=api_key
+    api_key=api_key,
+    base_url=base_url
 )
 
 prompt_consultor_praia = ChatPromptTemplate.from_messages(

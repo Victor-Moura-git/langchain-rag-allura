@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langchain_community.document_loaders import TextLoader, PyPDFLoader
+from langchain_openai import ChatOpenAI
+from langchain_ollama import OllamaEmbeddings
+from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.vectorstores import FAISS
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate
@@ -11,12 +12,12 @@ load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
 
 modelo = ChatOpenAI(
-    model="gpt-4o-mini",
+    model="llama3.2",
     temperature=0.5,
     api_key=api_key
 )
 
-embeddings = OpenAIEmbeddings()
+embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
 arquivos = [
     "documentos/GTB_standard_Nov23.pdf",
@@ -32,16 +33,16 @@ documentos = sum(
 
 
 pedacos = RecursiveCharacterTextSplitter(
-    chunk_size=1000, chunk_overlap=100
+    chunk_size=1000, chunk_overlap=300
 ).split_documents(documentos)
 
 dados_recuperados = FAISS.from_documents(
     pedacos, embeddings
-).as_retriever(search_kwargs={"k":2})
+).as_retriever(search_kwargs={"k":5})
 
 prompt_consulta_seguro = ChatPromptTemplate.from_messages(
     [
-        ("system", "Responda usando exclusivamente o conteúdo fornecido"),
+        ("system", "Responda usando exclusivamente o conteúdo fornecido. Nao crie informacao. Use apenas o contexto."),
         ("human", "{query}\n\nContexto: \n{contexto}\n\nResposta:")
     ]
 )

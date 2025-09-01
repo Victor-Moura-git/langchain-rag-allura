@@ -10,6 +10,7 @@ set_debug(True)
 
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
+base_url = os.getenv("OPENAI_BASE_URL")
 
 class Destino(BaseModel):
     cidade:str = Field("A cidade recomendada para visitar")
@@ -44,9 +45,10 @@ prompt_cultural = PromptTemplate(
 )
 
 modelo = ChatOpenAI(
-    model="gpt-3.5-turbo",
+    model="llama3.2",
     temperature=0.5,
-    api_key=api_key
+    api_key=api_key,
+    base_url=base_url
 )
 
 cadeia_1 = prompt_cidade | modelo | parseador_destino
